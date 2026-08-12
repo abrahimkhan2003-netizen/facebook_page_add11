@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>নিরাপদ সংযোগ প্যানেল</title>
+  <meta name="description" content="নিরাপদ সংযোগ ও ভেরিফিকেশন (WhatsApp style) demo" />
+  <style>
+    :root{
+      --bg:#f4f7f9;
+      --card:#ffffff;
+      --accent:#00a86b;
+      --muted:#6b7280;
+      --shadow: 0 8px 24px rgba(3,20,20,0.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family: "Noto Sans Bengali", "Segoe UI", Arial, sans-serif;
+      background:var(--bg); color:#111; padding:18px;
+    }
+    .wrap{max-width:780px;margin:0 auto}
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .brand{color:var(--accent);font-weight:800;font-size:26px}
+    .card{background:var(--card);padding:18px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px}
+
+    h1{margin:0 0 10px;font-size:20px}
+    p.helper{margin:0 0 14px;color:var(--muted)}
+
+    .hero{height:220px;border-radius:12px;background:linear-gradient(90deg,#eafff2,#f7feff);
+      display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+
+    .btn{background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn.secondary{background:#f3f6f6;color:#0a6b50;border:1px solid #e7f4ee}
+
+    /* Form */
+    .form-row{display:flex;gap:12px;align-items:center}
+    .select-country, .phone-input{padding:10px;border-radius:10px;border:1px solid #e6eef2;background:#fff}
+    .select-country{min-width:150px;font-weight:700}
+    .phone-input{flex:1;font-size:16px}
+
+    /* Waiting / code area */
+    .big-box{border-radius:14px;border:2px solid #e6f4ea;padding:18px;background:linear-gradient(180deg,#ffffff,#f9fff6);text-align:center}
+    .spinner{
+      width:60px;height:60px;border-radius:50%;border:6px solid #e9f4ee;border-top-color:var(--accent);
+      margin:8px auto 14px;animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .waiting-text{font-weight:700;color:var(--accent);font-size:16px;margin-bottom:6px}
+    .muted-small{color:var(--muted);font-size:13px;margin-top:8px}
+
+    .code-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+    .code-box{width:48px;height:48px;border-radius:10px;border:2px solid #e5f2ea;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);background:#fff;font-size:18px}
+    .copy-btn{margin-top:10px;background:#28a745;color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+
+    .footer{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+
+    .center{text-align:center}
+    .error{color:#b00020;font-weight:700;margin-top:8px}
+
+    @media (max-width:520px){
+      .hero{height:180px;font-size:14px}
+      .code-box{width:40px;height:40px;font-size:16px}
+    }
+
+    .hidden-input{position:fixed;left:-9999px;top:auto;width:1px;height:1px;opacity:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">WhatsApp‑Style</div>
+      <div class="lang">বাংলা</div>
+    </header>
+
+    <!-- PAGE 1: Landing / Profile-like -->
+    <section id="page-landing" class="card" aria-labelledby="title-landing">
+      <div class="hero">প্রোফাইল আনলক করুন — ফোন দিয়ে যুক্ত করুন</div>
+      <h1 id="title-landing">প্রোফাইল আনলক করুন</h1>
+      <p class="helper">আপনি যদি আপনার প্রোফাইল লিংক পেতে চান, নিচে নাম্বার যোগ করুন।</p>
+      <div class="center">
+        <button id="btnStart" class="btn">প্রোফাইল লিংক করুন</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: Phone input -->
+    <section id="page-phone" class="card" style="display:none" aria-labelledby="title-phone">
+      <h1 id="title-phone">নিরাপদ সংযোগ প্যানেল</h1>
+      <p class="helper">আপনার প্রাইভেট অ্যাকাউন্ট লিংকের জন্য ফোন নম্বর দিন।</p>
+
+      <div class="form-row">
+        <select id="country" class="select-country" aria-label="country">
+          <option value="880" data-pattern="01[0-9]{9}">🇧🇩 +880</option>
+          <option value="1" data-pattern="[2-9][0-9]{9}">🇺🇸 +1</option>
+          <option value="966" data-pattern="[0-9]{8,10}">🇸🇦 +966</option>
+        </select>
+
+        <input id="phone" class="phone-input" type="tel" inputmode="numeric" placeholder="উদাহরণ: 17XXXXXXXX" aria-label="phone number" maxlength="15">
+      </div>
+
+      <div class="center" style="margin-top:12px">
+        <button id="btnSubmit" class="btn">আনলক নম্বরের জন্য আবেদন করুন</button>
+      </div>
+
+      <div id="phoneError" class="error" style="display:none"></div>
+    </section>
+
+    <!-- PAGE 3: Waiting / Verification -->
+    <section id="page-wait" class="card" style="display:none" aria-labelledby="title-wait">
+      <h1 id="title-wait">নিরাপদ সংযোগ প্যানেল</h1>
+
+      <!-- Big centered box that initially shows spinner + waiting text,
+           later replaced by code boxes -->
+      <div class="big-box" id="bigBox">
+        <div id="spinnerArea">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="waiting-text">অল্প কিছুক্ষণ অপেক্ষা করুন</div>
+          <div class="muted-small">সরাসরি আনলক নাম্বার পাঠানো হবে, দয়া করে অল্প কিছুক্ষণ অপেক্ষা করুন</div>
+        </div>
+
+        <!-- code area (hidden initially) -->
+        <div id="codeArea" style="display:none">
+          <div class="code-grid" id="codeGrid" aria-live="polite"></div>
+          <div class="center">
+            <button id="copyBtn" class="copy-btn">📋 কপি করুন</button>
+          </div>
+          <div class="muted-small" style="margin-top:8px">আপনার আনলক নাম্বার উপরের ঘরে দেখানো হয়েছে</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="instructions">
+        <ol>
+          <li>আপনার WhatsApp অ্যাপ খুলুন।</li>
+          <li>Link Devices → Link a Device নির্বাচন করুন।</li>
+          <li>Link with phone number নির্বাচনে এখানে পাওয়া কোড প্রবেশ করান।</li>
+        </ol>
+      </div>
+
+      <div class="center" style="margin-top:12px">
+        <a id="backToPhone" href="#" style="color:var(--accent);text-decoration:none">↩️ ফিরে যান (নম্বর পরিবর্তন করুন)</a>
+      </div>
+    </section>
+
+    <div class="footer">© Demo — SecureLink</div>
+
+    <!-- hidden input to help mobile keyboard suggestions after copying -->
+    <input id="hiddenCopyInput" class="hidden-input" readonly aria-hidden="true">
+  </div>
+
+  <script>
+    (function(){
+      const btnStart = document.getElementById('btnStart');
+      const pageLanding = document.getElementById('page-landing');
+      const pagePhone = document.getElementById('page-phone');
+      const pageWait = document.getElementById('page-wait');
+
+      const btnSubmit = document.getElementById('btnSubmit');
+      const countryEl = document.getElementById('country');
+      const phoneEl = document.getElementById('phone');
+      const phoneError = document.getElementById('phoneError');
+
+      const spinnerArea = document.getElementById('spinnerArea');
+      const codeArea = document.getElementById('codeArea');
+      const codeGrid = document.getElementById('codeGrid');
+      const copyBtn = document.getElementById('copyBtn');
+      const hiddenCopyInput = document.getElementById('hiddenCopyInput');
+      const backToPhone = document.getElementById('backToPhone');
+
+      let sessionId = null;
+      let pollInterval = null;
+
+      function show(el){ el.style.display = ''; el.removeAttribute('aria-hidden'); }
+      function hide(el){ el.style.display = 'none'; el.setAttribute('aria-hidden','true'); }
+
+      btnStart.addEventListener('click', () => {
+        hide(pageLanding);
+        show(pagePhone);
+        phoneEl.focus();
+      });
+
+      backToPhone.addEventListener('click', (e) => {
+        e.preventDefault();
+        stopPolling();
+        hide(pageWait);
+        show(pagePhone);
+        phoneEl.focus();
+      });
+
+      function getCountryPattern(){
+        const opt = countryEl.selectedOptions[0];
+        return opt ? opt.dataset.pattern : null;
+      }
+
+      function validatePhone(phone) {
+        const digits = String(phone).replace(/\D/g,'');
+        const pattern = getCountryPattern();
+        if (!pattern) return digits.length >= 6;
+        try {
+          const re = new RegExp('^' + pattern + '$');
+          return re.test(digits);
+        } catch(e){
+          return digits.length >= 6;
+        }
+      }
+
+      // phone input hygiene
+      phoneEl.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^\d+\-\s]/g,'');
+        if (e.target.value.length > 15) e.target.value = e.target.value.slice(0,15);
+      });
+
+      btnSubmit.addEventListener('click', async () => {
+        phoneError.style.display = 'none';
+        const countryCode = countryEl.value;
+        const phone = phoneEl.value.trim();
+        if (!phone) {
+          phoneError.textContent = 'অনুগ্রহ করে একটি মোবাইল নম্বর লিখুন।';
+          phoneError.style.display = '';
+          phoneEl.focus();
+          return;
+        }
+        if (!validatePhone(phone)) {
+          phoneError.textContent = 'অনুগ্রহ করে সঠিক নম্বর ফরম্যাট ব্যবহার করুন।';
+          phoneError.style.display = '';
+          phoneEl.focus();
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'অনুরোধ পাঠানো...';
+        try {
+          const res = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ countryCode, phone })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Submission failed');
+          sessionId = data.sessionId;
+          hide(pagePhone);
+          show(pageWait);
+          showSpinnerState();
+          startPolling();
+        } catch (err) {
+          phoneError.textContent = err.message || 'ত্রুটি ঘটেছে';
+          phoneError.style.display = '';
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'আনলক নম্বরের জন্য আবেদন করুন';
+        }
+      });
+
+      function showSpinnerState(){
+        show(spinnerArea);
+        hide(codeArea);
+      }
+      function showCodeState(code){
+        hide(spinnerArea);
+        show(codeArea);
+        buildCodeGrid(code);
+      }
+
+      function buildCodeGrid(code){
+        codeGrid.innerHTML = '';
+        const c = String(code || '').toUpperCase();
+        const boxes = 8;
+        for (let i=0;i<boxes;i++){
+          const ch = c[i] || '';
+          const div = document.createElement('div');
+          div.className = 'code-box';
+          div.textContent = ch || '\u00A0';
+          codeGrid.appendChild(div);
+        }
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        const chars = Array.from(codeGrid.children).map(el => el.textContent.trim()).join('');
+        const code = chars.replace(/\u00A0/g,'');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+        } catch (err) {
+          hiddenCopyInput.value = code;
+          document.body.appendChild(hiddenCopyInput);
+          hiddenCopyInput.select();
+          try { document.execCommand('copy'); } catch(e) {}
+        }
+        try {
+          hiddenCopyInput.value = code;
+          hiddenCopyInput.focus();
+          hiddenCopyInput.select();
+        } catch(e){}
+        copyBtn.textContent = '✅ কপি হয়েছে';
+        setTimeout(()=> { copyBtn.textContent = '📋 কপি করুন'; }, 1800);
+      });
+
+      async function pollOnce(){
+        if (!sessionId) return;
+        try {
+          const res = await fetch('/api/session/' + sessionId);
+          if (res.status === 404) {
+            stopPolling();
+            showSpinnerState();
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.status === 'code_sent' && data.code) {
+            showCodeState(data.code);
+            stopPolling();
+          }
+        } catch(e){
+          // ignore errors; keep polling
+          console.warn('poll error', e);
+        }
+      }
+
+      function startPolling(){
+        stopPolling();
+        pollOnce();
+        pollInterval = setInterval(pollOnce, 3000);
+      }
+      function stopPolling(){
+        if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      }
+
+      window.addEventListener('beforeunload', () => {
+        sessionId = null;
+        stopPolling();
+      });
+
+      // initial
+      show(pageLanding);
+    })();
+  </script>
+</body>
+</html>
